@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0f">
+  <title>كسمك</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #090a0f;
+      --paper: #f5f2ff;
+      --violet: #a78bfa;
+      --pink: #f3a1c8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--ink);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      color: var(--paper);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    main {
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      min-height: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: clamp(1rem, 3.2vh, 1.6rem);
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(120, 78, 193, .20) 0%, rgba(53, 40, 88, .10) 29%, transparent 65%),
+        radial-gradient(ellipse at 50% 100%, rgba(46, 28, 70, .17), transparent 50%),
+        var(--ink);
+    }
+
+    #result {
+      width: 100%;
+      min-height: 1.28em;
+      color: var(--paper);
+      font-size: clamp(3.2rem, 13vw, 5.8rem);
+      font-weight: 850;
+      line-height: 1.18;
+      letter-spacing: -.055em;
+      text-align: center;
+      text-shadow: 0 0 24px rgba(195, 149, 255, .28), 0 0 56px rgba(148, 91, 224, .18);
+      white-space: nowrap;
+      user-select: none;
+      will-change: transform;
+    }
+
+    #result.impact { animation: impact 170ms cubic-bezier(.18,.75,.3,1); }
+
+    #go {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      width: min(78vw, 340px);
+      height: min(43svh, 320px);
+      min-height: 220px;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: clamp(30px, 10vw, 46px);
+      color: #17121e;
+      background: linear-gradient(145deg, #f7c5dd 0%, #d9b5fb 48%, #bda4ff 100%);
+      box-shadow: 0 20px 70px rgba(141, 93, 207, .27), inset 0 2px 1px rgba(255,255,255,.8), inset 0 -9px 24px rgba(109, 69, 167, .15);
+      font: inherit;
+      font-size: clamp(2.2rem, 9vw, 3.35rem);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      cursor: pointer;
+      touch-action: manipulation;
+      transform: translateZ(0);
+      transition: transform 180ms ease, box-shadow 220ms ease, filter 220ms ease;
+    }
+
+    #go::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -10px;
+      border: 1px solid rgba(220, 190, 255, .13);
+      border-radius: inherit;
+      opacity: .8;
+      transition: inset 240ms ease, opacity 240ms ease;
+    }
+
+    #go:active {
+      transform: scale(.965);
+      box-shadow: 0 8px 30px rgba(141, 93, 207, .24), inset 0 2px 1px rgba(255,255,255,.65);
+      filter: saturate(1.08);
+    }
+
+    #go:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 8px;
+    }
+
+    #go:disabled { cursor: default; }
+    #go:disabled:active { transform: none; }
+
+    @keyframes impact {
+      0% { transform: scale(.84) translateY(7px); }
+      58% { transform: scale(1.11) translateY(-3px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    @media (max-height: 650px) {
+      main { gap: 10px; }
+      #result { font-size: clamp(2.8rem, 11vw, 4.5rem); }
+      #go { height: min(39svh, 260px); min-height: 190px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+      #result.impact { animation: none; }
+      #go { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="result" aria-live="polite" aria-atomic="true"></div>
+    <button id="go" type="button">دوس هنا</button>
+  </main>
+  <script>
+    (() => {
+      const word = "كسمك";
+      const output = document.getElementById("result");
+      const button = document.getElementById("go");
+      let typing = false;
+      let run = 0;
+
+      function impact() {
+        output.classList.remove("impact");
+        void output.offsetWidth;
+        output.classList.add("impact");
+      }
+
+      function start() {
+        const thisRun = ++run;
+        typing = true;
+        button.disabled = true;
+        output.textContent = "";
+        button.textContent = "تاني";
+        const letters = Array.from(word);
+
+        letters.forEach((letter, index) => {
+          window.setTimeout(() => {
+            if (thisRun !== run) return;
+            output.textContent += letter;
+            impact();
+            if (index === letters.length - 1) {
+              typing = false;
+              button.disabled = false;
+            }
+          }, 190 * index);
+        });
+      }
+
+      button.addEventListener("click", () => {
+        if (typing) return;
+        if (output.textContent) {
+          output.textContent = "";
+          run++;
+          window.setTimeout(start, 120);
+          return;
+        }
+        start();
+      });
+    })();
+  </script>
+</body>
+</html>
