@@ -142,12 +142,14 @@
   <main>
     <div id="result" aria-live="polite" aria-atomic="true"></div>
     <button id="go" type="button">دوس هنا</button>
+    <audio id="voice" src="giga.mp3" preload="auto" hidden aria-hidden="true"></audio>
   </main>
   <script>
     (() => {
       const word = "كسمك";
       const output = document.getElementById("result");
       const button = document.getElementById("go");
+      const voice = document.getElementById("voice");
       let typing = false;
       let run = 0;
 
@@ -155,6 +157,13 @@
         output.classList.remove("impact");
         void output.offsetWidth;
         output.classList.add("impact");
+      }
+
+      function playVoice() {
+        voice.pause();
+        try { voice.currentTime = 0; } catch (_) {}
+        const playback = voice.play();
+        if (playback && typeof playback.catch === "function") playback.catch(() => {});
       }
 
       function start() {
@@ -180,6 +189,7 @@
 
       button.addEventListener("click", () => {
         if (typing) return;
+        playVoice();
         if (output.textContent) {
           output.textContent = "";
           run++;
